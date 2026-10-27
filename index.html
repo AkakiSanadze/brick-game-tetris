@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+  <title>Brick Game - Classic 9999 in 1</title>
+
+  <!-- PWA & Mobile Web App Meta -->
+  <meta name="description" content="Authentic LCD handheld Brick Game Tetris with infinite rounds and progressive difficulty.">
+  <meta name="theme-color" content="#dcb83a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Brick Game">
+
+  <!-- Icons & Manifest -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/device.css">
+  <link rel="stylesheet" href="./css/lcd.css">
+</head>
+<body>
+  <main class="device" role="application" aria-label="Brick Game Handheld Console">
+
+    <!-- Left decorative tetromino bricks -->
+    <div class="side-art left" aria-hidden="true">
+      <!-- 1. L-piece -->
+      <div class="art-brick" style="grid-template-columns: repeat(2, 9px);">
+        <div class="b"></div><div class="b"></div>
+        <div class="b"></div><div></div>
+        <div class="b"></div><div></div>
+      </div>
+      <!-- 2. Line of 3 -->
+      <div class="art-brick" style="grid-template-columns: 9px;">
+        <div class="b"></div><div class="b"></div><div class="b"></div>
+      </div>
+      <!-- 3. Square 2x2 -->
+      <div class="art-brick" style="grid-template-columns: repeat(2, 9px);">
+        <div class="b"></div><div class="b"></div>
+        <div class="b"></div><div class="b"></div>
+      </div>
+      <!-- 4. Line of 3 -->
+      <div class="art-brick" style="grid-template-columns: 9px;">
+        <div class="b"></div><div class="b"></div><div class="b"></div>
+      </div>
+      <!-- 5. Reverse-L -->
+      <div class="art-brick" style="grid-template-columns: repeat(2, 9px);">
+        <div class="b"></div><div class="b"></div>
+        <div></div><div class="b"></div>
+        <div></div><div class="b"></div>
+      </div>
+      <!-- 6. Line of 4 -->
+      <div class="art-brick" style="grid-template-columns: 9px;">
+        <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+      </div>
+    </div>
+
+    <!-- Right decorative tetromino bricks -->
+    <div class="side-art right" aria-hidden="true">
+      <!-- 1. Square 2x2 -->
+      <div class="art-brick" style="grid-template-columns: repeat(2, 9px);">
+        <div class="b"></div><div class="b"></div>
+        <div class="b"></div><div class="b"></div>
+      </div>
+      <!-- 2. T-piece -->
+      <div class="art-brick" style="grid-template-columns: repeat(2, 9px);">
+        <div></div><div class="b"></div>
+        <div class="b"></div><div class="b"></div>
+        <div></div><div class="b"></div>
+      </div>
+      <!-- 3. Square 2x2 -->
+      <div class="art-brick" style="grid-template-columns: repeat(2, 9px);">
+        <div class="b"></div><div class="b"></div>
+        <div class="b"></div><div class="b"></div>
+      </div>
+      <!-- 4. Line of 3 -->
+      <div class="art-brick" style="grid-template-columns: 9px;">
+        <div class="b"></div><div class="b"></div><div class="b"></div>
+      </div>
+      <!-- 5. Corner L -->
+      <div class="art-brick" style="grid-template-columns: repeat(2, 9px);">
+        <div class="b"></div><div class="b"></div>
+        <div class="b"></div><div></div>
+        <div class="b"></div><div></div>
+      </div>
+      <!-- 6. Line of 4 -->
+      <div class="art-brick" style="grid-template-columns: 9px;">
+        <div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div>
+      </div>
+    </div>
+
+    <!-- Top Header Title -->
+    <header class="device-header">
+      <div class="dots" aria-hidden="true">
+        <div class="dot-sq"></div><div class="dot-sq"></div><div class="dot-sq"></div><div class="dot-sq"></div>
+      </div>
+      <h1 class="device-title">BRICK GAME</h1>
+      <div class="dots" aria-hidden="true">
+        <div class="dot-sq"></div><div class="dot-sq"></div><div class="dot-sq"></div><div class="dot-sq"></div>
+      </div>
+    </header>
+
+    <!-- Sunken Screen Bezel -->
+    <section class="screen-housing">
+      <div class="bezel-frame">
+        <div class="lcd-container">
+          <canvas id="lcd-screen" width="440" height="580" role="img" aria-label="Brick Game LCD Screen"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Physical Hardware Controls -->
+    <section class="controls-area">
+
+      <!-- Small System Function Buttons -->
+      <div class="system-row">
+        <div class="sys-btn-group">
+          <button type="button" class="sys-btn red" data-action="RESET" aria-label="Reset Game"></button>
+          <span class="sys-label">RESET</span>
+        </div>
+        <div class="sys-btn-group">
+          <button type="button" class="sys-btn green" data-action="SOUND" aria-label="Toggle Sound"></button>
+          <span class="sys-label">SOUND</span>
+        </div>
+        <div class="sys-btn-group">
+          <button type="button" class="sys-btn green" data-action="START_PAUSE" aria-label="Pause or Start Game"></button>
+          <span class="sys-label">PAUSE<br>START</span>
+        </div>
+        <div class="sys-btn-group">
+          <button type="button" class="sys-btn green" data-action="OPTIONS" aria-label="Game Options"></button>
+          <span class="sys-label">OPTIONS</span>
+        </div>
+      </div>
+
+      <!-- Main Controls: D-Pad on Left, Rotate on Right -->
+      <div class="main-controls">
+
+        <!-- D-Pad Directional Controls -->
+        <div class="dpad-container" role="group" aria-label="Directional Controls">
+          <div class="dpad-center" aria-hidden="true"></div>
+
+          <div class="dpad-btn-group up">
+            <button type="button" class="dpad-btn" data-action="UP" aria-label="Hard drop or Lines plus"></button>
+            <span class="dpad-label">QUICK<br>LINES+</span>
+          </div>
+
+          <div class="dpad-btn-group left">
+            <button type="button" class="dpad-btn" data-action="LEFT" aria-label="Move left or Level minus"></button>
+            <span class="dpad-label">LEFT<br>LEVEL-</span>
+          </div>
+
+          <div class="dpad-btn-group right">
+            <button type="button" class="dpad-btn" data-action="RIGHT" aria-label="Move right or Level plus"></button>
+            <span class="dpad-label">RIGHT<br>LEVEL+</span>
+          </div>
+
+          <div class="dpad-btn-group down">
+            <button type="button" class="dpad-btn" data-action="DOWN" aria-label="Soft drop or Lines minus"></button>
+            <span class="dpad-label">DOWN<br>LINES-</span>
+          </div>
+        </div>
+
+        <!-- Big Blue Rotate Button -->
+        <div class="rotate-container">
+          <button type="button" class="rotate-btn" data-action="ROTATE" aria-label="Rotate piece"></button>
+          <span class="rotate-label">ROTATE<br>DIRECTION</span>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Scripts loaded in defer order (zero server requirement, runs over file://) -->
+  <script defer src="./js/bg-namespace.js"></script>
+  <script defer src="./js/constants.js"></script>
+  <script defer src="./js/segments.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/engine.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/options.js"></script>
+  <script defer src="./js/input.js"></script>
+  <script defer src="./js/main.js"></script>
+</body>
+</html>

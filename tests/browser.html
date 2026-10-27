@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Brick Game - In-Browser Test Suite</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111;
+      color: #eee;
+      padding: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    h1 { color: #dcb83a; margin-bottom: 8px; }
+    #summary { font-size: 18px; margin-bottom: 20px; padding: 12px; border-radius: 6px; }
+    .pass-box { background: #1b4d24; color: #76e088; }
+    .fail-box { background: #5c1818; color: #ff8e8e; }
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: #1a1a1a;
+      border-radius: 4px;
+      border-left: 4px solid #444;
+    }
+    .test-row.pass { border-left-color: #2ec94c; }
+    .test-row.fail { border-left-color: #e33b3b; }
+    .badge { font-weight: bold; }
+    .badge.pass { color: #2ec94c; }
+    .badge.fail { color: #e33b3b; }
+    pre.err { color: #ff8e8e; font-size: 12px; margin-top: 4px; }
+  </style>
+
+  <!-- Load Game Scripts -->
+  <script src="../js/bg-namespace.js"></script>
+  <script src="../js/constants.js"></script>
+  <script src="../js/segments.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/engine.js"></script>
+  <script src="../js/renderer.js"></script>
+  <script src="../js/options.js"></script>
+  <script src="../js/input.js"></script>
+</head>
+<body>
+  <h1>Brick Game In-Browser Test Suite</h1>
+  <div id="summary" class="pass-box">Running tests...</div>
+  <div id="results"></div>
+
+  <script>
+    (function () {
+      const resultsDiv = document.getElementById('results');
+      const summaryDiv = document.getElementById('summary');
+      const tests = [];
+      let passed = 0;
+      let failed = 0;
+
+      function test(name, fn) {
+        tests.push({ name, fn });
+      }
+
+      function assert(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+
+      function assertEqual(actual, expected, msg) {
+        if (actual !== expected) {
+          throw new Error((msg ? msg + ': ' : '') + `Expected ${expected}, got ${actual}`);
+        }
+      }
+
+      // 1. Constants & Pieces
+      test('7 Pieces definition and block count', () => {
+        const { PIECES } = window.BG.CONSTANTS;
+        assertEqual(Object.keys(PIECES).length, 7);
+        ['I','J','L','O','S','T','Z'].forEach((type) => {
+          assertEqual(PIECES[type].length, 4);
+          PIECES[type].forEach((mat) => {
+            let count = 0;
+            mat.forEach(r => r.forEach(c => { if (c === 1) count++; }));
+            assertEqual(count, 4, `Piece ${type} must have 4 blocks`);
+          });
+        });
+      });
+
+      // 2. SRS kicks
+      test('SRS rotation kicks against wall', () => {
+        const engine = new window.BG.Engine({ seed: 42 });
+        engine.startNewGame();
+        engine.spawnPiece('I');
+        engine.currentPiece.x = 0;
+        engine.currentPiece.y = 5;
+        const rotated = engine.rotate(1);
+        assertEqual(rotated, true);
+        assertEqual(engine.currentPiece.rotation, 1);
+      });
+
+      // 3. Speed curve
+      test('Speed interval curve strictly decreasing', () => {
+        const { getDropInterval } = window.BG.CONSTANTS;
+        let prev = getDropInterval(1);
+        assertEqual(prev, 800);
+        for (let r = 2; r <= 100; r++) {
+          const cur = getDropInterval(r);
+          assert(cur < prev, `Round ${r} faster than ${r-1}`);
+          prev = cur;
+        }
+        assert(getDropInterval(100) <= 16.6, 'Round 100 reaches 1G');
+      });
+
+      // 4. Line clears and scoring
+      test('Line clears and Tetris scoring', () => {
+        const engine = new window.BG.Engine({ seed: 101 });
+        engine.startNewGame();
+        engine.round = 1;
+        engine.clearingRows = [18, 19, 20, 21];
+        const before = engine.score;
+        engine.applyLineClears();
+        assertEqual(engine.score - before, 800);
+        assertEqual(engine.backToBack, true);
+      });
+
+      // 5. 7-Bag determinism
+      test('7-bag seed determinism', () => {
+        const e1 = new window.BG.Engine({ seed: 777 });
+        const e2 = new window.BG.Engine({ seed: 777 });
+        for (let i = 0; i < 35; i++) {
+          assertEqual(e1.drawFromBag(), e2.drawFromBag());
+        }
+      });
+
+      // 6. Storage safe fallback
+      test('Storage hi-score and settings persistence', () => {
+        window.BG.Storage.resetAll();
+        assertEqual(window.BG.Storage.getHiScore(), 0);
+        window.BG.Storage.setHiScore(9900);
+        assertEqual(window.BG.Storage.getHiScore(), 9900);
+      });
+
+      // Execute tests
+      tests.forEach(({ name, fn }) => {
+        const row = document.createElement('div');
+        row.className = 'test-row';
+        try {
+          fn();
+          passed++;
+          row.classList.add('pass');
+          row.innerHTML = `<span>✔ ${name}</span><span class="badge pass">PASS</span>`;
+        } catch (err) {
+          failed++;
+          row.classList.add('fail');
+          row.innerHTML = `<div><span>✖ ${name}</span><pre class="err">${err.stack || err.message}</pre></div><span class="badge fail">FAIL</span>`;
+        }
+        resultsDiv.appendChild(row);
+      });
+
+      summaryDiv.className = failed === 0 ? 'pass-box' : 'fail-box';
+      summaryDiv.innerHTML = `<strong>Tests complete:</strong> ${passed} passed, ${failed} failed (Total: ${tests.length})`;
+      window.__TEST_RESULTS__ = { passed, failed, total: tests.length };
+    })();
+  </script>
+</body>
+</html>

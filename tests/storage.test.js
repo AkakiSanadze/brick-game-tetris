@@ -1,0 +1,31 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { Storage } = require('../js/storage.js');
+
+test('Storage handles hi-score and max-round correctly with memory fallback', () => {
+  Storage.resetAll();
+
+  assert.equal(Storage.getHiScore(), 0);
+  assert.equal(Storage.getMaxRound(), 1);
+
+  Storage.setHiScore(15400);
+  assert.equal(Storage.getHiScore(), 15400);
+
+  // Lower score should not overwrite
+  Storage.setHiScore(8000);
+  assert.equal(Storage.getHiScore(), 15400);
+
+  // Max round progression
+  Storage.setMaxRound(14);
+  assert.equal(Storage.getMaxRound(), 14);
+
+  // Settings
+  const settings = Storage.getSettings();
+  assert.equal(settings.ghostPiece, false);
+  assert.equal(settings.soundMode, 2);
+
+  Storage.saveSettings({ ghostPiece: true, soundMode: 1 });
+  const updated = Storage.getSettings();
+  assert.equal(updated.ghostPiece, true);
+  assert.equal(updated.soundMode, 1);
+});

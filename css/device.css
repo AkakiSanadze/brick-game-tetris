@@ -1,0 +1,357 @@
+/* Authentic Yellow Handheld Console Styling (1:1 Replica) */
+.device {
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  max-height: 940px;
+  background: linear-gradient(178deg, #e8c43e 0%, #d8b233 35%, #be9420 100%);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 4px 8px rgba(255, 255, 255, 0.5),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.4),
+    0 16px 36px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 14px 20px 36px;
+  justify-content: space-between;
+  overflow: hidden;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Side decorative brick art */
+.side-art {
+  position: absolute;
+  top: 75px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 1;
+}
+
+.side-art.left {
+  left: 6px;
+}
+
+.side-art.right {
+  right: 6px;
+}
+
+.art-brick {
+  display: grid;
+  gap: 2px;
+}
+
+.art-brick .b {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #1a1a18;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+/* Top Header */
+.device-header {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dot-sq {
+  width: 6px;
+  height: 6px;
+  background: #1a1a18;
+}
+
+.device-title {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #1a1a18;
+  font-family: -apple-system, BlinkMacSystemFont, "Arial Black", sans-serif;
+}
+
+/* Deep Bezel Recess */
+.screen-housing {
+  background: linear-gradient(145deg, #ab861c 0%, #e2be3b 100%);
+  padding: 6px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.6),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.4);
+  min-width: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Controls Area */
+.controls-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Small System Buttons (Row of 4) */
+.system-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-right: 12px;
+}
+
+.sys-btn-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sys-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.6),
+    0 4px 6px rgba(0, 0, 0, 0.4);
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.sys-btn.red {
+  background: radial-gradient(circle at 35% 30%, #ff6b6b 0%, #d93030 65%, #941717 100%);
+}
+
+.sys-btn.green {
+  background: radial-gradient(circle at 35% 30%, #68e87d 0%, #32b547 65%, #187a27 100%);
+}
+
+.sys-btn:active, .sys-btn.is-active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.sys-label {
+  font-size: 8px;
+  font-weight: 800;
+  color: #1a1a18;
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* Main Controls: D-Pad and Action Button */
+.main-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+  min-width: 0;
+}
+
+/* D-Pad 3D Blue Cross */
+.dpad-container {
+  display: grid;
+  grid-template-columns: 48px 48px 48px;
+  grid-template-rows: 48px 48px 48px;
+  align-items: center;
+  justify-items: center;
+  position: relative;
+}
+
+.dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dpad-center::after {
+  content: '✦';
+  font-size: 20px;
+  color: #1a1a18;
+}
+
+.dpad-btn-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+}
+
+.dpad-btn-group.up {
+  top: -8px;
+  left: 48px;
+}
+
+.dpad-btn-group.left {
+  top: 40px;
+  left: 0;
+}
+
+.dpad-btn-group.right {
+  top: 40px;
+  right: 0;
+}
+
+.dpad-btn-group.down {
+  bottom: -14px;
+  left: 48px;
+}
+
+.dpad-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #5d9fff 0%, #2f72e3 60%, #15459c 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.6),
+    0 5px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.dpad-btn:active, .dpad-btn.is-active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.dpad-label {
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #1a1a18;
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dpad-btn-group.up .dpad-label {
+  position: absolute;
+  top: 12px;
+  left: 54px;
+  text-align: left;
+}
+
+.dpad-btn-group.left .dpad-label {
+  position: absolute;
+  top: 52px;
+  left: 6px;
+}
+
+.dpad-btn-group.right .dpad-label {
+  position: absolute;
+  top: 52px;
+  left: 4px;
+}
+
+.dpad-btn-group.down .dpad-label {
+  position: absolute;
+  top: 50px;
+  left: 6px;
+}
+
+/* Big Rotate Button */
+.rotate-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-right: 14px;
+  padding-bottom: 2px;
+}
+
+.rotate-btn {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #5d9fff 0%, #2f72e3 60%, #15459c 100%);
+  box-shadow:
+    inset 0 4px 8px rgba(255, 255, 255, 0.65),
+    0 7px 14px rgba(0, 0, 0, 0.5);
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.rotate-btn:active, .rotate-btn.is-active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.7),
+    0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+.rotate-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #1a1a18;
+  text-align: center;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Responsive Mobile View (Edge-to-Edge Native Feel) */
+@media (max-width: 540px) {
+  body {
+    padding: 0;
+  }
+  .device {
+    max-width: 100%;
+    max-height: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(18px, env(safe-area-inset-bottom, 18px));
+  }
+  .side-art {
+    display: none;
+  }
+  .rotate-btn {
+    width: 76px;
+    height: 76px;
+  }
+  .dpad-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .dpad-container {
+    grid-template-columns: 44px 44px 44px;
+    grid-template-rows: 44px 44px 44px;
+  }
+  .dpad-btn-group.up {
+    left: 44px;
+  }
+  .dpad-btn-group.down {
+    left: 44px;
+  }
+}
