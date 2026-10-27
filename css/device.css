@@ -3,7 +3,7 @@
   width: 100%;
   max-width: 480px;
   height: 100%;
-  max-height: 940px;
+  max-height: 960px;
   background: linear-gradient(178deg, #e8c43e 0%, #d8b233 35%, #be9420 100%);
   border-radius: 28px;
   box-shadow:
@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  padding: 14px 20px 36px;
+  padding: 12px 18px 42px;
   justify-content: space-between;
   overflow: hidden;
   min-width: 0;
@@ -60,7 +60,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   flex-shrink: 0;
 }
 
@@ -100,9 +100,9 @@
 .controls-area {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 6px;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-top: 4px;
+  margin-bottom: 8px;
   position: relative;
   z-index: 2;
   min-width: 0;
@@ -178,6 +178,8 @@
   align-items: center;
   justify-items: center;
   position: relative;
+  width: 144px;
+  height: 144px;
 }
 
 .dpad-center {
@@ -206,28 +208,28 @@
 }
 
 .dpad-btn-group.up {
-  top: -8px;
+  top: 0;
   left: 48px;
 }
 
 .dpad-btn-group.left {
-  top: 40px;
+  top: 48px;
   left: 0;
 }
 
 .dpad-btn-group.right {
-  top: 40px;
+  top: 48px;
   right: 0;
 }
 
 .dpad-btn-group.down {
-  bottom: -14px;
+  top: 96px;
   left: 48px;
 }
 
 .dpad-btn {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: none;
   cursor: pointer;
@@ -246,7 +248,7 @@
 }
 
 .dpad-label {
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 800;
   color: #1a1a18;
   text-align: center;
@@ -257,27 +259,28 @@
 
 .dpad-btn-group.up .dpad-label {
   position: absolute;
-  top: 12px;
-  left: 54px;
+  top: 10px;
+  left: 50px;
   text-align: left;
 }
 
 .dpad-btn-group.left .dpad-label {
   position: absolute;
-  top: 52px;
-  left: 6px;
+  top: 48px;
+  left: 4px;
 }
 
 .dpad-btn-group.right .dpad-label {
   position: absolute;
-  top: 52px;
-  left: 4px;
+  top: 48px;
+  left: 3px;
 }
 
 .dpad-btn-group.down .dpad-label {
   position: absolute;
-  top: 50px;
-  left: 6px;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 /* Big Rotate Button */
@@ -286,8 +289,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding-right: 14px;
-  padding-bottom: 2px;
+  padding-right: 12px;
 }
 
 .rotate-btn {
@@ -331,7 +333,7 @@
     height: 100dvh;
     border-radius: 0;
     box-shadow: none;
-    padding: max(10px, env(safe-area-inset-top, 10px)) 12px max(18px, env(safe-area-inset-bottom, 18px));
+    padding: max(8px, env(safe-area-inset-top, 8px)) 12px max(24px, env(safe-area-inset-bottom, 24px));
   }
   .side-art {
     display: none;
@@ -345,13 +347,22 @@
     height: 44px;
   }
   .dpad-container {
+    width: 132px;
+    height: 132px;
     grid-template-columns: 44px 44px 44px;
     grid-template-rows: 44px 44px 44px;
   }
   .dpad-btn-group.up {
     left: 44px;
   }
+  .dpad-btn-group.left {
+    top: 44px;
+  }
+  .dpad-btn-group.right {
+    top: 44px;
+  }
   .dpad-btn-group.down {
+    top: 88px;
     left: 44px;
   }
 }
