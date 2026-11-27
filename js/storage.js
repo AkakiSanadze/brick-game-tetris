@@ -1,4 +1,4 @@
-// Local Storage Manager with safe fallbacks and zero telemetry
+// Local Storage Manager with in-memory O(1) cache, safe fallbacks, and zero telemetry
 (function (global) {
   'use strict';
 
@@ -69,53 +69,82 @@
     delete memStore[key];
   }
 
+  // In-memory cache to avoid synchronous localStorage/JSON.parse on every render frame
+  let cachedHiScore = null;
+  let cachedMaxRound = null;
+  let cachedSettings = null;
+
+  function readHiScoreFromStore() {
+    const raw = getItem(STORAGE_KEYS.HI_SCORE, '0');
+    const num = parseInt(raw, 10);
+    return Number.isNaN(num) || num < 0 ? 0 : num;
+  }
+
+  function readMaxRoundFromStore() {
+    const raw = getItem(STORAGE_KEYS.MAX_ROUND, '1');
+    const num = parseInt(raw, 10);
+    return Number.isNaN(num) || num < 1 ? 1 : num;
+  }
+
+  function readSettingsFromStore() {
+    const raw = getItem(STORAGE_KEYS.SETTINGS, null);
+    if (!raw) return { ...DEFAULT_SETTINGS };
+    try {
+      const parsed = JSON.parse(raw);
+      return { ...DEFAULT_SETTINGS, ...parsed };
+    } catch (e) {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
   const Storage = {
     getHiScore() {
-      const raw = getItem(STORAGE_KEYS.HI_SCORE, '0');
-      const num = parseInt(raw, 10);
-      return isNaN(num) || num < 0 ? 0 : num;
+      if (cachedHiScore === null) {
+        cachedHiScore = readHiScoreFromStore();
+      }
+      return cachedHiScore;
     },
 
     setHiScore(score) {
       const current = Storage.getHiScore();
       if (score > current) {
-        setItem(STORAGE_KEYS.HI_SCORE, score);
-        return score;
+        cachedHiScore = Math.floor(score);
+        setItem(STORAGE_KEYS.HI_SCORE, cachedHiScore);
+        return cachedHiScore;
       }
       return current;
     },
 
     getMaxRound() {
-      const raw = getItem(STORAGE_KEYS.MAX_ROUND, '1');
-      const num = parseInt(raw, 10);
-      return isNaN(num) || num < 1 ? 1 : num;
+      if (cachedMaxRound === null) {
+        cachedMaxRound = readMaxRoundFromStore();
+      }
+      return cachedMaxRound;
     },
 
     setMaxRound(round) {
       const current = Storage.getMaxRound();
       if (round > current) {
-        setItem(STORAGE_KEYS.MAX_ROUND, round);
-        return round;
+        cachedMaxRound = Math.floor(round);
+        setItem(STORAGE_KEYS.MAX_ROUND, cachedMaxRound);
+        return cachedMaxRound;
       }
       return current;
     },
 
     getSettings() {
-      const raw = getItem(STORAGE_KEYS.SETTINGS, null);
-      if (!raw) return { ...DEFAULT_SETTINGS };
-      try {
-        const parsed = JSON.parse(raw);
-        return { ...DEFAULT_SETTINGS, ...parsed };
-      } catch (e) {
-        return { ...DEFAULT_SETTINGS };
+      if (cachedSettings === null) {
+        cachedSettings = readSettingsFromStore();
       }
+      return { ...cachedSettings };
     },
 
     saveSettings(settings) {
       try {
         const merged = { ...Storage.getSettings(), ...settings };
+        cachedSettings = merged;
         setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(merged));
-        return merged;
+        return { ...merged };
       } catch (e) {
         return { ...DEFAULT_SETTINGS };
       }
@@ -145,20 +174,27 @@
       removeItem(STORAGE_KEYS.SAVED_GAME);
     },
 
+    resetScores() {
+      removeItem(STORAGE_KEYS.HI_SCORE);
+      removeItem(STORAGE_KEYS.MAX_ROUND);
+      cachedHiScore = 0;
+      cachedMaxRound = 1;
+    },
+
     resetAll() {
       removeItem(STORAGE_KEYS.HI_SCORE);
       removeItem(STORAGE_KEYS.MAX_ROUND);
       removeItem(STORAGE_KEYS.SETTINGS);
       removeItem(STORAGE_KEYS.SAVED_GAME);
       for (const k in memStore) delete memStore[k];
+      cachedHiScore = null;
+      cachedMaxRound = null;
+      cachedSettings = null;
     },
   };
 
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports.Storage = Storage;
+  if (typeof require === 'function' && (!global.BG || !global.BG.export)) {
+    require('./bg-namespace.js');
   }
-  if (typeof window !== 'undefined') {
-    window.BG = window.BG || {};
-    window.BG.Storage = Storage;
-  }
+  global.BG.export('Storage', Storage, typeof module !== 'undefined' ? module : null);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -60,10 +60,16 @@
   }
 
   /**
-   * Draw a number with right-alignment and faint background 888888
+   * Draw a number with right-alignment, overflow clamping, and faint background 888888
    */
   function drawSegmentNumber(ctx, number, totalDigits, x, y, digitWidth, digitHeight, gap, litColor, unlitColor) {
-    const str = String(number).padStart(totalDigits, ' ');
+    const maxVal = Math.pow(10, totalDigits) - 1;
+    const numeric = Number(number);
+    const clamped = Number.isFinite(numeric)
+      ? Math.min(maxVal, Math.max(0, Math.floor(numeric)))
+      : 0;
+    const str = String(clamped).padStart(totalDigits, ' ');
+
     for (let i = 0; i < totalDigits; i++) {
       const char = str[i];
       const posX = x + i * (digitWidth + gap);
@@ -84,11 +90,8 @@
     DIGIT_MASKS,
   };
 
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports.Segments = Segments;
+  if (typeof require === 'function' && (!global.BG || !global.BG.export)) {
+    require('./bg-namespace.js');
   }
-  if (typeof window !== 'undefined') {
-    window.BG = window.BG || {};
-    window.BG.Segments = Segments;
-  }
+  global.BG.export('Segments', Segments, typeof module !== 'undefined' ? module : null);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

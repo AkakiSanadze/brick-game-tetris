@@ -136,11 +136,8 @@
     STATES,
   };
 
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports.CONSTANTS = CONSTANTS;
+  if (typeof require === 'function' && (!global.BG || !global.BG.export)) {
+    require('./bg-namespace.js');
   }
-  if (typeof window !== 'undefined') {
-    window.BG = window.BG || {};
-    window.BG.CONSTANTS = CONSTANTS;
-  }
+  global.BG.export('CONSTANTS', CONSTANTS, typeof module !== 'undefined' ? module : null);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

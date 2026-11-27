@@ -1,0 +1,13 @@
+{
+  "name": "brick-game-tetris",
+  "version": "1.1.0",
+  "description": "Authentic 1990s Brick Game 9999-in-1 handheld Tetris PWA with zero dependencies.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "icons": "node icons/generate-icons.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

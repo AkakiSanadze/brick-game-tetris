@@ -2,7 +2,28 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+function findChromePath() {
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
+    return process.env.CHROME_PATH;
+  }
+  const candidates = [
+    '/home/akaki/.local/bin/google-chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  try {
+    return execSync('which google-chrome || which chromium || which chromium-browser', { encoding: 'utf8' }).trim();
+  } catch (e) {
+    throw new Error('Chrome/Chromium binary not found. Set CHROME_PATH env variable.');
+  }
+}
+
+const CHROME_PATH = findChromePath();
 const ICONS_DIR = __dirname;
 
 const htmlTemplate = (size, isMaskable = false) => `<!DOCTYPE html>
@@ -14,7 +35,7 @@ const htmlTemplate = (size, isMaskable = false) => `<!DOCTYPE html>
   body {
     width: ${size}px;
     height: ${size}px;
-    background: #d4ae2c;
+    background: ${isMaskable ? '#dcb83a' : 'transparent'};
     display: flex;
     align-items: center;
     justify-content: center;
@@ -22,21 +43,21 @@ const htmlTemplate = (size, isMaskable = false) => `<!DOCTYPE html>
     overflow: hidden;
   }
   .case {
-    width: ${Math.round(size * 0.94)}px;
-    height: ${Math.round(size * 0.94)}px;
-    background: linear-gradient(145deg, #e5c03a 0%, #caa126 100%);
-    border-radius: ${Math.round(size * 0.16)}px;
-    box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -4px 8px rgba(0,0,0,0.3);
+    width: ${isMaskable ? size : Math.round(size * 0.94)}px;
+    height: ${isMaskable ? size : Math.round(size * 0.94)}px;
+    background: linear-gradient(145deg, #ebd05b 0%, #dcb83a 45%, #be9522 100%);
+    border-radius: ${isMaskable ? 0 : Math.round(size * 0.16)}px;
+    box-shadow: ${isMaskable ? 'none' : 'inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -4px 8px rgba(0,0,0,0.3)'};
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: ${Math.round(size * 0.06)}px;
+    padding: ${Math.round(size * (isMaskable ? 0.14 : 0.06))}px;
   }
   .bezel {
     width: 100%;
     height: 100%;
-    background: #1e1e1c;
+    background: #1a1a18;
     border-radius: ${Math.round(size * 0.08)}px;
     padding: ${Math.round(size * 0.05)}px;
     display: flex;
@@ -47,7 +68,7 @@ const htmlTemplate = (size, isMaskable = false) => `<!DOCTYPE html>
   .lcd {
     width: 100%;
     height: 100%;
-    background: #9aa585;
+    background: #98a483;
     border-radius: ${Math.round(size * 0.04)}px;
     box-shadow: inset 0 0 16px rgba(0,0,0,0.4);
     display: flex;
@@ -58,32 +79,32 @@ const htmlTemplate = (size, isMaskable = false) => `<!DOCTYPE html>
     position: relative;
   }
   .title {
-    font-size: ${Math.round(size * 0.06)}px;
+    font-size: ${Math.round(size * (isMaskable ? 0.05 : 0.06))}px;
     font-weight: 900;
     letter-spacing: 2px;
-    color: #1e2218;
+    color: #181b13;
   }
   .grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(4, 1fr);
     gap: ${Math.max(2, Math.round(size * 0.015))}px;
-    width: ${Math.round(size * 0.42)}px;
-    height: ${Math.round(size * 0.42)}px;
+    width: ${Math.round(size * (isMaskable ? 0.34 : 0.42))}px;
+    height: ${Math.round(size * (isMaskable ? 0.34 : 0.42))}px;
   }
   .cell {
     background: transparent;
-    border: ${Math.max(1, Math.round(size * 0.006))}px solid rgba(30,34,24,0.18);
+    border: ${Math.max(1, Math.round(size * 0.006))}px solid rgba(24,27,19,0.18);
   }
   .brick {
-    background: #191c14;
-    border: ${Math.max(2, Math.round(size * 0.012))}px solid #191c14;
-    box-shadow: inset 0 0 0 ${Math.max(1, Math.round(size * 0.008))}px #9aa585;
+    background: #181b13;
+    border: ${Math.max(2, Math.round(size * 0.012))}px solid #181b13;
+    box-shadow: inset 0 0 0 ${Math.max(1, Math.round(size * 0.008))}px #98a483;
   }
   .sub {
-    font-size: ${Math.round(size * 0.04)}px;
+    font-size: ${Math.round(size * (isMaskable ? 0.035 : 0.04))}px;
     font-weight: 700;
-    color: #2b3023;
+    color: #181b13;
     letter-spacing: 1px;
   }
 </style>
@@ -94,7 +115,6 @@ const htmlTemplate = (size, isMaskable = false) => `<!DOCTYPE html>
       <div class="lcd">
         <div class="title">BRICK GAME</div>
         <div class="grid">
-          <!-- Inactive dead background cells -->
           <div class="cell"></div>
           <div class="cell brick"></div>
           <div class="cell"></div>
@@ -134,8 +154,8 @@ targets.forEach(({ name, size, maskable }) => {
   const outPng = path.join(ICONS_DIR, name);
   fs.writeFileSync(tmpHtml, htmlTemplate(size, maskable));
   try {
-    execSync(`"${CHROME_PATH}" --headless --disable-gpu --screenshot="${outPng}" --window-size=${size},${size} "${tmpHtml}"`, { stdio: 'pipe' });
-    console.log(`Generated ${name} (${size}x${size})`);
+    execSync(`"${CHROME_PATH}" --headless --disable-gpu --default-background-color=00000000 --screenshot="${outPng}" --window-size=${size},${size} "${tmpHtml}"`, { stdio: 'pipe' });
+    console.log(`Generated ${name} (${size}x${size}, maskable=${maskable})`);
   } finally {
     if (fs.existsSync(tmpHtml)) fs.unlinkSync(tmpHtml);
   }

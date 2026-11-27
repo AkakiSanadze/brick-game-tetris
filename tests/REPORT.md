@@ -1,15 +1,15 @@
 # Brick Game Test Verification Report
 
-**Date:** 2026-10-27  
-**Platform:** macOS Darwin 24.6.0  
-**Node.js:** v22.19.0  
-**Browser Engine:** Google Chrome 156.0.8078.48 (Headless)
+**Date:** 2026-11-27  
+**Platform:** Linux  
+**Node.js:** v26.12.1  
+**Browser Engine:** Google Chrome (Headless)
 
 ---
 
-## 1. Automated Unit & Logic Tests (`node --test tests/*.test.js`)
+## 1. Automated Unit & Logic Tests (`npm test` / `node --test tests/*.test.js`)
 
-All 20 test suites executed and **passed with 0 failures** (Duration: ~220ms):
+All 23 test cases across 15 suites executed and **passed with 0 failures** (~570ms):
 
 | Test Suite | Result | Details |
 |---|---|---|
@@ -21,44 +21,26 @@ All 20 test suites executed and **passed with 0 failures** (Duration: ~220ms):
 | `engine.lock.test.js` | **PASS** | 500ms lock delay on ground, max 15 lock resets prevention against stalling |
 | `rounds.test.js` | **PASS** | Round goals ($10 + \lfloor r/10 \rfloor \times 2$), garbage row injection ($min(\lfloor r/5 \rfloor, 10)$) |
 | `speed.test.js` | **PASS** | Monotonically decreasing speed curve: 800ms down to $\le 16.6$ms at Round 100 (1G) and 20G beyond |
-| `storage.test.js` | **PASS** | Safe fallback for localStorage, Hi-Score tracking, settings persistence, zero telemetry |
-| `segments.test.js` | **PASS** | 7-segment bitmasks (0-9), background unlit segment '8' rendering |
+| `storage.test.js` | **PASS** | In-memory O(1) cache, localStorage fallback, defensive settings copies, `resetScores()` |
+| `segments.test.js` | **PASS** | 7-segment bitmasks (0-9), background `8` rendering, overflow/negative clamping |
+| `audio.test.js` | **PASS** | Korobeiniki music plays strictly when `soundMode === 2` and game is `PLAYING` |
+| `input.test.js` | **PASS** | SOCD horizontal stack, Options menu navigation, Sound persistence, Reset Guard |
 | `fuzz.test.js` | **PASS** | 100 randomized games & 10,000 actions: score monotonicity, grid binary invariants |
 | `bot.simulation.test.js` | **PASS** | AI bot simulation through high rounds (1, 10, 50, 100, 150) under 20G gravity |
-| `e2e.test.js` | **PASS** | Complete lifecycle: Welcome adjustment -> Start -> Move/Rotate/Drop -> Pause -> Reset -> Game Over |
+| `e2e.test.js` | **PASS** | Full lifecycle: Welcome -> Options -> Save/Restore -> Pause -> Reset -> Game Over banner |
 
 ---
 
 ## 2. In-Browser Test Suite (`tests/browser.html`)
 
-Executed inside Google Chrome browser engine without Node runtime:
-- **Status:** 6 passed, 0 failed.
-- **Console errors:** 0.
+Executed inside Google Chrome engine over `file://`:
+- **Status:** 7 passed, 0 failed.
 
 ---
 
-## 3. Visual & Layout Verification
+## 3. Visual & Responsive Layout Verification
 
-Visual screenshots captured via Chrome engine:
-- `tests/screenshots/desktop-7seg.png`: 1:1 match to reference photo
-  - Golden-yellow plastic casing with 3D inset gradients and bevels
-  - Authentic top title: `■ ■ ■ ■ BRICK GAME ■ ■ ■ ■`
-  - 6 vertical tetromino brick decorations on left and right borders
-  - Deep sunken bezel housing
-  - Sage-green LCD screen with playfield double border
-  - Inactive dead pixel matrix in background
-  - Active blocks rendered with authentic outer stroke + 1px spacing + filled inner square
-  - 7-segment digital displays with faint unlit `8`s in background (HI-SCORE, LEVELS, SPEED)
-  - Next piece preview with 4x4 dead cell frame
-  - Speaker, pause, and retro digital clock
-  - 4 blue 3D convex D-pad buttons + 4-way arrow center diamond
-  - 4 round system buttons: RED (Reset), GREEN (Sound), GREEN (Pause/Start), GREEN (Options)
-  - Large blue circular ROTATE/DIRECTION button
-
----
-
-## 4. Zero-Server & PWA Capabilities
-
-- **Zero-Server:** Double-clicking `index.html` (`file:///...`) runs immediately without any web server, bundler, or build tool.
-- **Zero-Dependency:** Pure Vanilla HTML/CSS/JS with zero third-party dependencies.
-- **PWA Ready:** `manifest.webmanifest`, `sw.js` (conditional registration for HTTP/HTTPS), 192x192, 512x512, maskable, and apple-touch-icon generated.
+Verified in headless Google Chrome across 4 viewports:
+- `1280x900` (Desktop): [desktop-7seg.png](screenshots/desktop-7seg.png)
+- `390x844` (Mobile Standard): [mobile-fitted.png](screenshots/mobile-fitted.png)
+- `375x667` (Mobile Compact / iPhone SE) & `320x568` (Minimum Mobile Width): zero clipping of `DOWN / LINES-` or LCD bezel, full ergonomic thumb spacing.

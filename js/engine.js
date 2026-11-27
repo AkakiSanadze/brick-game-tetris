@@ -20,6 +20,8 @@
     ? window.BG.CONSTANTS
     : require('./constants.js').CONSTANTS;
 
+  const VALID_PIECE_TYPES = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+
   // Simple seedable PRNG (Mulberry32) for reproducible tests
   function createPrng(seed) {
     let a = (seed !== undefined ? seed : Math.floor(Math.random() * 2147483647)) >>> 0;
@@ -46,6 +48,10 @@
         onRoundClear: options.onRoundClear || (() => {}),
         onGameOver: options.onGameOver || (() => {}),
         onScoreChange: options.onScoreChange || (() => {}),
+        onPieceSpawn: options.onPieceSpawn || (() => {}),
+        onPieceLock: options.onPieceLock || (() => {}),
+        onStateChange: options.onStateChange || (() => {}),
+        onClearSave: options.onClearSave || (() => {}),
       };
 
       // Starting settings (Welcome screen adjustments)
@@ -59,8 +65,14 @@
       this.random = createPrng(seed);
     }
 
+    setState(nextState) {
+      if (this.state !== nextState) {
+        this.state = nextState;
+        this.callbacks.onStateChange(nextState);
+      }
+    }
+
     reset() {
-      this.state = STATES.WELCOME;
       this.grid = this.createEmptyGrid();
       this.score = 0;
       this.round = this.selectedStartRound;
@@ -92,8 +104,10 @@
       this.gameOverTimer = 0;
       this.roundClearTimer = 0;
 
-      // Refill bags and preview
+      // Refill bag and preview
       this.nextPiece = this.drawFromBag();
+      this.setState(STATES.WELCOME);
+      this.callbacks.onClearSave();
     }
 
     createEmptyGrid() {
@@ -106,7 +120,7 @@
 
     drawFromBag() {
       if (this.bag.length === 0) {
-        const types = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+        const types = [...VALID_PIECE_TYPES];
         // Fisher-Yates shuffle
         for (let i = types.length - 1; i > 0; i--) {
           const j = Math.floor(this.random() * (i + 1));
@@ -130,6 +144,8 @@
       this.backToBack = false;
       this.holdPiece = null;
       this.canHold = true;
+      this.clearingRows = [];
+      this.clearAnimTimer = 0;
 
       const garbageCount = Math.max(
         this.selectedStartGarbage,
@@ -139,9 +155,11 @@
 
       this.bag = [];
       this.nextPiece = this.drawFromBag();
+      this.setState(STATES.PLAYING);
       this.spawnPiece();
-      this.state = STATES.PLAYING;
-      this.callbacks.onSound('start');
+      if (this.state === STATES.PLAYING) {
+        this.callbacks.onSound('start');
+      }
     }
 
     applyGarbageLines(count) {
@@ -159,9 +177,11 @@
       }
     }
 
-    spawnPiece(pieceType = null) {
+    spawnPiece(pieceType = null, fromHold = false) {
       const type = pieceType || this.nextPiece;
-      this.nextPiece = this.drawFromBag();
+      if (!pieceType) {
+        this.nextPiece = this.drawFromBag();
+      }
       const shapeMatrix = PIECES[type][0];
       const width = shapeMatrix[0].length;
 
@@ -183,6 +203,8 @@
 
       if (this.checkCollision(this.currentPiece.x, this.currentPiece.y, this.currentPiece.rotation, type)) {
         this.triggerGameOver();
+      } else if (!fromHold) {
+        this.callbacks.onPieceSpawn(type);
       }
     }
 
@@ -321,18 +343,20 @@
       const currentType = this.currentPiece.type;
       if (this.holdPiece === null) {
         this.holdPiece = currentType;
-        this.spawnPiece();
+        this.spawnPiece(null, true);
       } else {
         const swapType = this.holdPiece;
         this.holdPiece = currentType;
-        this.spawnPiece(swapType);
+        this.spawnPiece(swapType, true);
       }
       this.canHold = false;
       this.callbacks.onSound('hold');
+      this.callbacks.onHaptic(10);
       return true;
     }
 
     lockCurrentPiece() {
+      if (!this.currentPiece) return;
       const { type, rotation, x, y } = this.currentPiece;
       const matrix = PIECES[type][rotation];
 
@@ -350,6 +374,9 @@
 
       this.currentPiece = null;
       this.checkLineClears();
+      if (this.state === STATES.PLAYING) {
+        this.callbacks.onPieceLock();
+      }
     }
 
     checkLineClears() {
@@ -422,7 +449,7 @@
     }
 
     triggerRoundClear() {
-      this.state = STATES.ROUND_CLEAR;
+      this.setState(STATES.ROUND_CLEAR);
       this.roundClearTimer = 1400;
       this.score += 1000 * this.round;
       this.callbacks.onScoreChange(this.score);
@@ -439,26 +466,37 @@
       const garbageCount = getGarbageLinesCount(this.round);
       this.applyGarbageLines(garbageCount);
 
-      this.state = STATES.PLAYING;
+      this.setState(STATES.PLAYING);
       this.spawnPiece();
     }
 
     triggerGameOver() {
-      this.state = STATES.GAME_OVER;
       this.gameOverAnimRow = TOTAL_ROWS - 1;
       this.gameOverTimer = 0;
       this.currentPiece = null;
+      this.setState(STATES.GAME_OVER);
+      this.callbacks.onClearSave();
       this.callbacks.onSound('gameOver');
       this.callbacks.onGameOver(this.score, this.round);
     }
 
+    finishGameOverAnim() {
+      if (this.state !== STATES.GAME_OVER) return;
+      while (this.gameOverAnimRow >= HIDDEN_ROWS) {
+        for (let c = 0; c < COLS; c++) {
+          this.grid[this.gameOverAnimRow][c] = 1;
+        }
+        this.gameOverAnimRow--;
+      }
+    }
+
     togglePause() {
       if (this.state === STATES.PLAYING) {
-        this.state = STATES.PAUSED;
+        this.setState(STATES.PAUSED);
         this.callbacks.onSound('pause');
         return true;
       } else if (this.state === STATES.PAUSED) {
-        this.state = STATES.PLAYING;
+        this.setState(STATES.PLAYING);
         this.callbacks.onSound('pause');
         return true;
       }
@@ -474,13 +512,15 @@
           this.advanceRound();
         }
       } else if (this.state === STATES.GAME_OVER) {
-        this.gameOverTimer += dt;
-        if (this.gameOverTimer >= 35 && this.gameOverAnimRow >= HIDDEN_ROWS) {
-          for (let c = 0; c < COLS; c++) {
-            this.grid[this.gameOverAnimRow][c] = 1;
+        if (this.gameOverAnimRow >= HIDDEN_ROWS) {
+          this.gameOverTimer += dt;
+          while (this.gameOverTimer >= 35 && this.gameOverAnimRow >= HIDDEN_ROWS) {
+            for (let c = 0; c < COLS; c++) {
+              this.grid[this.gameOverAnimRow][c] = 1;
+            }
+            this.gameOverAnimRow--;
+            this.gameOverTimer -= 35;
           }
-          this.gameOverAnimRow--;
-          this.gameOverTimer = 0;
         }
       }
     }
@@ -520,6 +560,7 @@
         this.dropTimer += dt;
         if (this.dropTimer >= dropInterval) {
           const rowsToDrop = Math.max(1, Math.floor(this.dropTimer / dropInterval));
+          let dropped = 0;
           for (let i = 0; i < rowsToDrop; i++) {
             if (!this.checkCollision(
               this.currentPiece.x,
@@ -528,14 +569,107 @@
               this.currentPiece.type
             )) {
               this.currentPiece.y += 1;
+              dropped++;
             } else {
               this.isLocking = true;
               break;
             }
           }
-          this.dropTimer = 0;
+          if (this.isLocking) {
+            this.dropTimer = 0;
+          } else {
+            this.dropTimer -= dropped * dropInterval;
+          }
         }
       }
+    }
+
+    serializeState() {
+      if (
+        this.state !== STATES.PLAYING &&
+        this.state !== STATES.PAUSED &&
+        this.state !== STATES.ROUND_CLEAR
+      ) {
+        return null;
+      }
+      return {
+        version: 1,
+        grid: this.grid.map((row) => row.slice()),
+        score: this.score,
+        round: this.round,
+        linesClearedTotal: this.linesClearedTotal,
+        roundLinesCleared: this.roundLinesCleared,
+        roundTargetLines: this.roundTargetLines,
+        bag: [...this.bag],
+        currentPiece: this.currentPiece ? { ...this.currentPiece } : null,
+        nextPiece: this.nextPiece,
+        holdPiece: this.holdPiece,
+        canHold: this.canHold,
+        combo: this.combo,
+        backToBack: this.backToBack,
+        selectedStartRound: this.selectedStartRound,
+        selectedStartGarbage: this.selectedStartGarbage,
+      };
+    }
+
+    restoreState(saved) {
+      if (!saved || typeof saved !== 'object') return false;
+      if (!Array.isArray(saved.grid) || saved.grid.length !== TOTAL_ROWS) return false;
+      for (let r = 0; r < TOTAL_ROWS; r++) {
+        if (!Array.isArray(saved.grid[r]) || saved.grid[r].length !== COLS) return false;
+      }
+      if (!VALID_PIECE_TYPES.includes(saved.nextPiece)) return false;
+
+      this.grid = saved.grid.map((row) => row.map((cell) => (cell ? 1 : 0)));
+      this.score = Math.max(0, Number(saved.score) || 0);
+      this.round = Math.max(1, Number(saved.round) || 1);
+      this.linesClearedTotal = Math.max(0, Number(saved.linesClearedTotal) || 0);
+      this.roundLinesCleared = Math.max(0, Number(saved.roundLinesCleared) || 0);
+      this.roundTargetLines = Math.max(1, Number(saved.roundTargetLines) || getRoundTargetLines(this.round));
+      this.bag = Array.isArray(saved.bag)
+        ? saved.bag.filter((t) => VALID_PIECE_TYPES.includes(t))
+        : [];
+      this.nextPiece = saved.nextPiece;
+      this.holdPiece = VALID_PIECE_TYPES.includes(saved.holdPiece) ? saved.holdPiece : null;
+      this.canHold = saved.canHold !== undefined ? Boolean(saved.canHold) : true;
+      this.combo = typeof saved.combo === 'number' ? saved.combo : -1;
+      this.backToBack = Boolean(saved.backToBack);
+      this.selectedStartRound = Math.max(1, Math.min(99, Number(saved.selectedStartRound) || 1));
+      this.selectedStartGarbage = Math.max(0, Math.min(10, Number(saved.selectedStartGarbage) || 0));
+
+      this.clearingRows = [];
+      this.clearAnimTimer = 0;
+      this.dropTimer = 0;
+      this.lockTimer = 0;
+      this.isLocking = false;
+      this.lockResets = 0;
+
+      if (
+        saved.currentPiece &&
+        VALID_PIECE_TYPES.includes(saved.currentPiece.type) &&
+        typeof saved.currentPiece.x === 'number' &&
+        typeof saved.currentPiece.y === 'number' &&
+        typeof saved.currentPiece.rotation === 'number'
+      ) {
+        const rot = ((saved.currentPiece.rotation % 4) + 4) % 4;
+        if (!this.checkCollision(saved.currentPiece.x, saved.currentPiece.y, rot, saved.currentPiece.type)) {
+          this.currentPiece = {
+            type: saved.currentPiece.type,
+            x: saved.currentPiece.x,
+            y: saved.currentPiece.y,
+            rotation: rot,
+          };
+        } else {
+          this.spawnPiece();
+        }
+      } else {
+        this.spawnPiece();
+      }
+
+      if (this.state !== STATES.GAME_OVER) {
+        this.setState(STATES.PAUSED);
+      }
+      return true;
     }
 
     getState() {
@@ -545,6 +679,7 @@
         currentPiece: this.currentPiece ? { ...this.currentPiece } : null,
         nextPiece: this.nextPiece,
         holdPiece: this.holdPiece,
+        canHold: this.canHold,
         ghostY: this.options.ghostPiece ? this.getGhostY() : null,
         score: this.score,
         round: this.round,
@@ -556,6 +691,7 @@
         selectedStartGarbage: this.selectedStartGarbage,
         clearingRows: [...this.clearingRows],
         clearAnimTimer: this.clearAnimTimer,
+        gameOverAnimRow: this.gameOverAnimRow,
         isLocking: this.isLocking,
         dropInterval: getDropInterval(this.round),
         lockDelay: getLockDelay(this.round),
@@ -563,11 +699,8 @@
     }
   }
 
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports.Engine = Engine;
+  if (typeof require === 'function' && (!global.BG || !global.BG.export)) {
+    require('./bg-namespace.js');
   }
-  if (typeof window !== 'undefined') {
-    window.BG = window.BG || {};
-    window.BG.Engine = Engine;
-  }
+  global.BG.export('Engine', Engine, typeof module !== 'undefined' ? module : null);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

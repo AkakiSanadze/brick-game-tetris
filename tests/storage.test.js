@@ -28,4 +28,14 @@ test('Storage handles hi-score and max-round correctly with memory fallback', ()
   const updated = Storage.getSettings();
   assert.equal(updated.ghostPiece, true);
   assert.equal(updated.soundMode, 1);
+
+  // Defensive copy prevents cache mutation
+  updated.ghostPiece = false;
+  assert.equal(Storage.getSettings().ghostPiece, true);
+
+  // resetScores clears hiScore & maxRound while preserving settings
+  Storage.resetScores();
+  assert.equal(Storage.getHiScore(), 0);
+  assert.equal(Storage.getMaxRound(), 1);
+  assert.equal(Storage.getSettings().ghostPiece, true);
 });

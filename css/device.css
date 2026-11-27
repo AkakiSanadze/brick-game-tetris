@@ -1,10 +1,10 @@
-/* Authentic Yellow Handheld Console Styling (1:1 Replica) */
+/* Authentic Yellow Handheld Console Styling & Ergonomic Mobile Layout */
 .device {
   width: 100%;
-  max-width: 490px;
+  max-width: 480px;
   height: 100%;
-  max-height: 960px;
-  background: linear-gradient(178deg, #e8c43e 0%, #d8b233 35%, #be9420 100%);
+  max-height: 940px;
+  background: linear-gradient(178deg, var(--color-case-light) 0%, var(--color-case-primary) 35%, var(--color-case-dark) 100%);
   border-radius: 28px;
   box-shadow:
     inset 0 4px 8px rgba(255, 255, 255, 0.5),
@@ -13,17 +13,17 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  padding: 12px 18px 40px;
-  justify-content: space-between;
+  padding: 12px 18px 20px;
+  gap: 8px;
   overflow: hidden;
   min-width: 0;
-  box-sizing: border-box;
+  min-height: 0;
 }
 
 /* Side decorative brick art */
 .side-art {
   position: absolute;
-  top: 75px;
+  top: 72px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -48,9 +48,8 @@
 .art-brick .b {
   width: 8px;
   height: 8px;
-  border: 1.5px solid #1a1a18;
+  border: 1.5px solid var(--color-ink);
   background: transparent;
-  box-sizing: border-box;
 }
 
 /* Top Header */
@@ -60,8 +59,9 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 4px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
 }
 
 .dots {
@@ -72,18 +72,19 @@
 .dot-sq {
   width: 6px;
   height: 6px;
-  background: #1a1a18;
+  background: var(--color-ink);
 }
 
 .device-title {
-  font-size: 19px;
+  font-size: clamp(16px, 4.4vw, 19px);
   font-weight: 900;
   letter-spacing: 3px;
-  color: #1a1a18;
+  color: var(--color-ink);
   font-family: -apple-system, BlinkMacSystemFont, "Arial Black", sans-serif;
+  line-height: 1.1;
 }
 
-/* Deep Bezel Recess */
+/* Deep Bezel Recess - Flexes and shrinks proportionally to fit any screen height */
 .screen-housing {
   background: linear-gradient(145deg, #ab861c 0%, #e2be3b 100%);
   padding: 6px;
@@ -91,9 +92,16 @@
   box-shadow:
     inset 0 4px 8px rgba(0, 0, 0, 0.6),
     inset 0 -2px 4px rgba(255, 255, 255, 0.4);
+  flex: 1 1 0;
+  min-height: 180px;
   min-width: 0;
-  box-sizing: border-box;
-  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  position: relative;
+  z-index: 2;
 }
 
 /* Controls Area */
@@ -101,20 +109,18 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 4px;
-  margin-bottom: 6px;
+  flex-shrink: 0;
   position: relative;
   z-index: 2;
   min-width: 0;
-  box-sizing: border-box;
 }
 
 /* Small System Buttons (Row of 4) */
 .system-row {
   display: flex;
   justify-content: flex-end;
-  gap: 16px;
-  padding-right: 12px;
+  gap: 20px;
+  padding-right: 8px;
 }
 
 .sys-btn-group {
@@ -125,8 +131,8 @@
 }
 
 .sys-btn {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: none;
   cursor: pointer;
@@ -134,63 +140,63 @@
   box-shadow:
     inset 0 2px 4px rgba(255, 255, 255, 0.6),
     0 4px 6px rgba(0, 0, 0, 0.4);
-  transition: transform 0.05s ease, box-shadow 0.05s ease;
+  transition: transform 0.05s ease-out, box-shadow 0.05s ease-out;
+  touch-action: none;
 }
 
-/* Generous touch target for system buttons */
+/* Expanded hit target (>= 44x44 on touch) without overlapping neighbors */
 .sys-btn::after {
   content: '';
   position: absolute;
-  top: -8px;
-  left: -8px;
-  right: -8px;
-  bottom: -8px;
+  inset: -9px;
 }
 
 .sys-btn.red {
-  background: radial-gradient(circle at 35% 30%, #ff6b6b 0%, #d93030 65%, #941717 100%);
+  background: radial-gradient(circle at 35% 30%, var(--color-btn-red-light) 0%, var(--color-btn-red) 65%, var(--color-btn-red-dark) 100%);
 }
 
 .sys-btn.green {
-  background: radial-gradient(circle at 35% 30%, #68e87d 0%, #32b547 65%, #187a27 100%);
+  background: radial-gradient(circle at 35% 30%, var(--color-btn-green-light) 0%, var(--color-btn-green) 65%, var(--color-btn-green-dark) 100%);
 }
 
 .sys-btn:active, .sys-btn.is-active {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.94);
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    inset 0 2px 4px rgba(0, 0, 0, 0.65),
     0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .sys-label {
   font-size: 8px;
   font-weight: 800;
-  color: #1a1a18;
-  letter-spacing: 0.5px;
+  color: var(--color-ink);
+  letter-spacing: 0.4px;
   text-align: center;
   line-height: 1.1;
   text-transform: uppercase;
+  pointer-events: none;
 }
 
-/* Main Controls: D-Pad and Action Button */
+/* Main Controls: Ergonomic Thumb Zone (D-Pad Left, Rotate Right) */
 .main-controls {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 4px;
+  padding: 2px 6px 26px;
   min-width: 0;
 }
 
-/* D-Pad 3D Blue Cross - Enlarged for Effortless Thumb Control */
+/* D-Pad 3D Blue Cross */
 .dpad-container {
   display: grid;
-  grid-template-columns: 54px 54px 54px;
-  grid-template-rows: 54px 54px 54px;
+  grid-template-columns: 56px 56px 56px;
+  grid-template-rows: 56px 56px 56px;
   align-items: center;
   justify-items: center;
   position: relative;
-  width: 162px;
-  height: 162px;
+  width: 168px;
+  height: 168px;
+  touch-action: none;
 }
 
 .dpad-center {
@@ -207,7 +213,7 @@
 .dpad-center::after {
   content: '✦';
   font-size: 22px;
-  color: #1a1a18;
+  color: var(--color-ink);
 }
 
 .dpad-btn-group {
@@ -220,59 +226,56 @@
 
 .dpad-btn-group.up {
   top: 0;
-  left: 54px;
+  left: 56px;
 }
 
 .dpad-btn-group.left {
-  top: 54px;
+  top: 56px;
   left: 0;
 }
 
 .dpad-btn-group.right {
-  top: 54px;
+  top: 56px;
   right: 0;
 }
 
 .dpad-btn-group.down {
-  top: 108px;
-  left: 54px;
+  top: 112px;
+  left: 56px;
 }
 
 .dpad-btn {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   border: none;
   cursor: pointer;
   position: relative;
-  background: radial-gradient(circle at 35% 30%, #5d9fff 0%, #2f72e3 60%, #15459c 100%);
+  background: radial-gradient(circle at 35% 30%, var(--color-btn-blue-light) 0%, var(--color-btn-blue) 60%, var(--color-btn-blue-dark) 100%);
   box-shadow:
     inset 0 3px 6px rgba(255, 255, 255, 0.6),
     0 6px 12px rgba(0, 0, 0, 0.45);
-  transition: transform 0.05s ease, box-shadow 0.05s ease;
+  transition: transform 0.05s ease-out, box-shadow 0.05s ease-out;
+  touch-action: none;
 }
 
-/* Touch slop expansion: extra 8px hit area all around so thumb never misses */
 .dpad-btn::after {
   content: '';
   position: absolute;
-  top: -8px;
-  left: -8px;
-  right: -8px;
-  bottom: -8px;
+  inset: -10px;
 }
 
 .dpad-btn:active, .dpad-btn.is-active {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(0.95);
   box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.7),
+    inset 0 3px 6px rgba(0, 0, 0, 0.72),
     0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .dpad-label {
   font-size: 8.5px;
   font-weight: 800;
-  color: #1a1a18;
+  color: var(--color-ink);
   text-align: center;
   line-height: 1.1;
   white-space: nowrap;
@@ -281,26 +284,29 @@
 
 .dpad-btn-group.up .dpad-label {
   position: absolute;
-  top: 12px;
-  left: 56px;
+  top: 50%;
+  left: calc(100% + 6px);
+  transform: translateY(-50%);
   text-align: left;
 }
 
 .dpad-btn-group.left .dpad-label {
   position: absolute;
-  top: 54px;
-  left: 4px;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .dpad-btn-group.right .dpad-label {
   position: absolute;
-  top: 54px;
-  left: 3px;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .dpad-btn-group.down .dpad-label {
   position: absolute;
-  top: 54px;
+  top: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
 }
@@ -310,51 +316,51 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding-right: 10px;
+  margin-top: -6px;
 }
 
 .rotate-btn {
-  width: 86px;
-  height: 86px;
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
   border: none;
   cursor: pointer;
   position: relative;
-  background: radial-gradient(circle at 35% 30%, #5d9fff 0%, #2f72e3 60%, #15459c 100%);
+  background: radial-gradient(circle at 35% 30%, var(--color-btn-blue-light) 0%, var(--color-btn-blue) 60%, var(--color-btn-blue-dark) 100%);
   box-shadow:
     inset 0 4px 8px rgba(255, 255, 255, 0.65),
     0 8px 16px rgba(0, 0, 0, 0.5);
-  transition: transform 0.05s ease, box-shadow 0.05s ease;
+  transition: transform 0.05s ease-out, box-shadow 0.05s ease-out;
+  touch-action: none;
 }
 
 .rotate-btn::after {
   content: '';
   position: absolute;
-  top: -8px;
-  left: -8px;
-  right: -8px;
-  bottom: -8px;
+  inset: -12px;
 }
 
 .rotate-btn:active, .rotate-btn.is-active {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(0.95);
   box-shadow:
-    inset 0 4px 8px rgba(0, 0, 0, 0.7),
+    inset 0 4px 8px rgba(0, 0, 0, 0.72),
     0 3px 6px rgba(0, 0, 0, 0.35);
 }
 
 .rotate-label {
   font-size: 9.5px;
   font-weight: 800;
-  color: #1a1a18;
+  color: var(--color-ink);
   text-align: center;
   letter-spacing: 0.5px;
   line-height: 1.2;
   text-transform: uppercase;
+  pointer-events: none;
 }
 
-/* Responsive Mobile View (Edge-to-Edge Native Feel & Big Ergonomic Buttons) */
+/* Mobile Edge-to-Edge Native Experience */
 @media (max-width: 540px) {
   body {
     padding: 0;
@@ -365,10 +371,21 @@
     height: 100dvh;
     border-radius: 0;
     box-shadow: none;
-    padding: max(8px, env(safe-area-inset-top, 8px)) 12px max(24px, env(safe-area-inset-bottom, 24px));
+    padding: max(8px, env(safe-area-inset-top, 8px)) max(12px, env(safe-area-inset-right, 12px)) max(14px, env(safe-area-inset-bottom, 14px)) max(12px, env(safe-area-inset-left, 12px));
+    gap: 6px;
   }
   .side-art {
     display: none;
+  }
+  .controls-area {
+    gap: 8px;
+  }
+  .system-row {
+    gap: 18px;
+    padding-right: 6px;
+  }
+  .main-controls {
+    padding: 4px 4px 24px;
   }
   .dpad-container {
     width: 174px;
@@ -396,23 +413,67 @@
     top: 116px;
     left: 58px;
   }
-  .dpad-btn-group.up .dpad-label {
-    top: 14px;
-    left: 60px;
-  }
-  .dpad-btn-group.left .dpad-label {
-    top: 58px;
-    left: 4px;
-  }
-  .dpad-btn-group.right .dpad-label {
-    top: 58px;
-    left: 3px;
-  }
-  .dpad-btn-group.down .dpad-label {
-    top: 58px;
+  .rotate-container {
+    padding-right: 8px;
+    margin-top: -10px;
   }
   .rotate-btn {
-    width: 88px;
-    height: 88px;
+    width: 94px;
+    height: 94px;
+  }
+}
+
+/* Compact-Height Screens (e.g. iPhone SE 375x667 or 320x568) */
+@media (max-height: 700px) {
+  .device {
+    padding-top: max(6px, env(safe-area-inset-top, 6px));
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    gap: 4px;
+  }
+  .device-title {
+    font-size: 16px;
+  }
+  .controls-area {
+    gap: 6px;
+  }
+  .system-row {
+    gap: 16px;
+  }
+  .sys-btn {
+    width: 24px;
+    height: 24px;
+  }
+  .main-controls {
+    padding: 2px 4px 22px;
+  }
+  .dpad-container {
+    width: 156px;
+    height: 156px;
+    grid-template-columns: 52px 52px 52px;
+    grid-template-rows: 52px 52px 52px;
+  }
+  .dpad-btn {
+    width: 50px;
+    height: 50px;
+  }
+  .dpad-btn-group.up {
+    top: 0;
+    left: 52px;
+  }
+  .dpad-btn-group.left {
+    top: 52px;
+    left: 0;
+  }
+  .dpad-btn-group.right {
+    top: 52px;
+    right: 0;
+  }
+  .dpad-btn-group.down {
+    top: 104px;
+    left: 52px;
+  }
+  .rotate-btn {
+    width: 84px;
+    height: 84px;
   }
 }

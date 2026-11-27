@@ -139,6 +139,28 @@
         assertEqual(window.BG.Storage.getHiScore(), 9900);
       });
 
+      // 7. Options navigation & Auto-Save/Restore
+      test('Options navigation and state serialization', () => {
+        window.BG.Storage.resetAll();
+        const engine = new window.BG.Engine({ seed: 42 });
+        const options = new window.BG.OptionsMenu(engine, window.BG.Storage, window.BG.audio);
+        options.open();
+        assertEqual(engine.state, window.BG.CONSTANTS.STATES.OPTIONS);
+        options.moveDown();
+        options.adjust(1);
+        assertEqual(window.BG.Storage.getSettings().holdEnabled, true);
+        options.close();
+        assertEqual(engine.state, window.BG.CONSTANTS.STATES.WELCOME);
+
+        engine.startNewGame();
+        engine.softDrop();
+        const saved = engine.serializeState();
+        const e2 = new window.BG.Engine({ seed: 1 });
+        assertEqual(e2.restoreState(saved), true);
+        assertEqual(e2.state, window.BG.CONSTANTS.STATES.PAUSED);
+        assertEqual(e2.score, engine.score);
+      });
+
       // Execute tests
       tests.forEach(({ name, fn }) => {
         const row = document.createElement('div');

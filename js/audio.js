@@ -7,13 +7,14 @@
       this.ctx = null;
       this.soundMode = 2; // 0: mute, 1: sfx only, 2: sfx + music
       this.isPlayingMusic = false;
+      this.isGameActive = false;
       this.musicTimer = null;
-      this.musicStep = 0;
       this.volume = 0.22;
     }
 
     init() {
       if (this.ctx) return;
+      if (typeof window === 'undefined') return;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       this.ctx = new AudioCtx();
@@ -26,11 +27,22 @@
       }
     }
 
-    setMode(mode) {
-      this.soundMode = mode;
-      if (mode < 2) {
+    setGameActive(active) {
+      const nextActive = Boolean(active);
+      this.isGameActive = nextActive;
+      if (nextActive && this.soundMode === 2) {
+        this.startMusic();
+      } else {
         this.stopMusic();
-      } else if (mode === 2 && !this.isPlayingMusic) {
+      }
+    }
+
+    setMode(mode) {
+      const nextMode = Math.max(0, Math.min(2, Number(mode) || 0));
+      this.soundMode = nextMode;
+      if (nextMode < 2 || !this.isGameActive) {
+        this.stopMusic();
+      } else if (nextMode === 2 && this.isGameActive && !this.isPlayingMusic) {
         this.startMusic();
       }
     }
@@ -38,7 +50,10 @@
     cycleMode() {
       const nextMode = (this.soundMode + 1) % 3;
       this.setMode(nextMode);
-      this.play('move');
+      if (nextMode > 0) {
+        this.ensureContext();
+        this.play('move');
+      }
       return nextMode;
     }
 
@@ -58,6 +73,13 @@
 
         osc.connect(gain);
         gain.connect(this.ctx.destination);
+
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            gain.disconnect();
+          } catch (e) {}
+        };
 
         osc.start(startTime);
         osc.stop(startTime + duration + 0.02);
@@ -120,17 +142,14 @@
       }
     }
 
-    // Optional 8-bit Korobeiniki retro melody synthesizer
+    // 8-bit Korobeiniki retro melody synthesizer (active only during PLAYING state)
     startMusic() {
-      if (this.soundMode !== 2 || this.isPlayingMusic) return;
+      if (this.soundMode !== 2 || !this.isGameActive || this.isPlayingMusic) return;
       this.ensureContext();
       this.isPlayingMusic = true;
-      this.musicStep = 0;
 
-      // Note frequencies (Hz)
       const E5 = 659.25, B4 = 493.88, C5 = 523.25, D5 = 587.33;
-      const A4 = 440.00, G4 = 392.00, F4 = 349.23, E4 = 329.63;
-      const GS4 = 415.30;
+      const A4 = 440.00, G4 = 392.00, F4 = 349.23;
       const REST = 0;
 
       const melody = [
@@ -150,11 +169,15 @@
       let currentNoteIdx = 0;
 
       const playNextNote = () => {
-        if (!this.isPlayingMusic || this.soundMode !== 2) return;
+        if (!this.isPlayingMusic || this.soundMode !== 2 || !this.isGameActive) {
+          this.isPlayingMusic = false;
+          this.musicTimer = null;
+          return;
+        }
         const [freq, durationUnits] = melody[currentNoteIdx];
         const durationSec = durationUnits * beatUnit;
 
-        if (freq > 0 && this.ctx) {
+        if (freq > 0 && this.ctx && this.ctx.state === 'running') {
           try {
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
@@ -164,6 +187,12 @@
             gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + durationSec * 0.9);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
+            osc.onended = () => {
+              try {
+                osc.disconnect();
+                gain.disconnect();
+              } catch (e) {}
+            };
             osc.start();
             osc.stop(this.ctx.currentTime + durationSec);
           } catch (e) {}
@@ -187,13 +216,10 @@
 
   const audio = new SoundChip();
 
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports.audio = audio;
-    module.exports.SoundChip = SoundChip;
+  if (typeof require === 'function' && (!global.BG || !global.BG.export)) {
+    require('./bg-namespace.js');
   }
-  if (typeof window !== 'undefined') {
-    window.BG = window.BG || {};
-    window.BG.audio = audio;
-    window.BG.SoundChip = SoundChip;
-  }
+  const mod = typeof module !== 'undefined' ? module : null;
+  global.BG.export('audio', audio, mod);
+  global.BG.export('SoundChip', SoundChip, mod);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

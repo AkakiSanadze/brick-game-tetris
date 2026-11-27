@@ -1,15 +1,29 @@
-/* Base CSS & PWA Reset */
+/* Base CSS, Design Tokens & PWA Reset */
 :root {
   --color-case-primary: #dcb83a;
   --color-case-dark: #be9522;
   --color-case-light: #ebd05b;
-  --color-bezel: #1b1c18;
-  --color-btn-blue: #3d7ee8;
-  --color-btn-blue-dark: #1b4fb3;
-  --color-btn-red: #d93838;
-  --color-btn-green: #38b84d;
+  --color-bezel: #1a1a18;
+  --color-lcd-bg: #98a483;
+  --color-ink: #1a1a18;
+  --color-btn-blue: #2f72e3;
+  --color-btn-blue-light: #5d9fff;
+  --color-btn-blue-dark: #15459c;
+  --color-btn-red: #d93030;
+  --color-btn-red-light: #ff6b6b;
+  --color-btn-red-dark: #941717;
+  --color-btn-green: #32b547;
+  --color-btn-green-light: #68e87d;
+  --color-btn-green-dark: #187a27;
+  --target-size: 24px;
   --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Courier New", Courier, monospace;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
 }
 
 *, *::before, *::after {
@@ -37,5 +51,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
 }

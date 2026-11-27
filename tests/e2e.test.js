@@ -64,29 +64,48 @@ test('End-to-End Game Flow and Controller Lifecycle', () => {
   assert.equal(engine.togglePause(), true);
   assert.equal(engine.state, CONSTANTS.STATES.PLAYING);
 
-  // 9. Options menu
+  // 9. Options menu navigation and settings
   options.toggle();
   assert.equal(engine.state, CONSTANTS.STATES.OPTIONS);
-  options.cycleSetting('ghostPiece');
+  assert.equal(options.selectedIndex, 0);
+  options.adjust(1); // toggles ghostPiece
   assert.equal(Storage.getSettings().ghostPiece, true);
+  options.moveDown(); // index 1: holdEnabled
+  assert.equal(options.selectedIndex, 1);
+  options.adjust(1);
+  assert.equal(Storage.getSettings().holdEnabled, true);
+  options.moveUp();
+  assert.equal(options.selectedIndex, 0);
   options.toggle();
   assert.equal(engine.state, CONSTANTS.STATES.PLAYING);
+
+  // 9b. Auto-save serialization & restore into PAUSED
+  const saved = engine.serializeState();
+  assert.ok(saved && saved.grid.length === CONSTANTS.TOTAL_ROWS);
+  const restoredEngine = new Engine({ seed: 1 });
+  assert.equal(restoredEngine.restoreState(saved), true);
+  assert.equal(restoredEngine.state, CONSTANTS.STATES.PAUSED);
+  assert.equal(restoredEngine.round, engine.round);
+  assert.equal(restoredEngine.score, engine.score);
+  assert.equal(restoredEngine.restoreState({ invalid: true }), false);
 
   // 10. Reset button
   engine.reset();
   assert.equal(engine.state, CONSTANTS.STATES.WELCOME);
 
-  // 11. Game Over Curtain Animation
+  // 11. Game Over Curtain Animation & gameOverAnimRow exposure
   engine.startNewGame();
   engine.triggerGameOver();
   assert.equal(engine.state, CONSTANTS.STATES.GAME_OVER);
+  assert.equal(engine.getState().gameOverAnimRow, CONSTANTS.TOTAL_ROWS - 1);
 
   // Curtain animation fills rows from bottom to top
   for (let t = 0; t < 25; t++) {
     engine.tick(40);
   }
-  // Bottom row must be filled with 1s
+  // Bottom row must be filled with 1s and gameOverAnimRow < HIDDEN_ROWS for banner
   for (let c = 0; c < CONSTANTS.COLS; c++) {
     assert.equal(engine.grid[CONSTANTS.TOTAL_ROWS - 1][c], 1);
   }
+  assert.ok(engine.getState().gameOverAnimRow < CONSTANTS.HIDDEN_ROWS);
 });

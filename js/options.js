@@ -1,21 +1,29 @@
-// Options Menu Manager
+// Interactive Options Menu Manager
 (function (global) {
   'use strict';
 
+  const OPTION_KEYS = ['ghostPiece', 'holdEnabled', 'soundMode', 'haptics', 'resetScores'];
+
   class OptionsMenu {
-    constructor(engine, storage, audio) {
+    constructor(engine, storage, audio, callbacks = {}) {
       this.engine = engine;
       this.storage = storage;
       this.audio = audio;
+      this.callbacks = {
+        onToast: callbacks.onToast || (() => {}),
+      };
       this.isOpen = false;
       this.previousState = null;
+      this.selectedIndex = 0;
+    }
+
+    getConstants() {
+      return (typeof window !== 'undefined' && window.BG && window.BG.CONSTANTS)
+        ? window.BG.CONSTANTS
+        : require('./constants.js').CONSTANTS;
     }
 
     toggle() {
-      const { STATES } = (typeof window !== 'undefined' && window.BG && window.BG.CONSTANTS)
-        ? window.BG.CONSTANTS
-        : require('./constants.js').CONSTANTS;
-
       if (this.isOpen) {
         this.close();
       } else {
@@ -24,25 +32,56 @@
     }
 
     open() {
-      const { STATES } = (typeof window !== 'undefined' && window.BG && window.BG.CONSTANTS)
-        ? window.BG.CONSTANTS
-        : require('./constants.js').CONSTANTS;
-
-      this.previousState = this.engine.state;
-      this.engine.state = STATES.OPTIONS;
+      const { STATES } = this.getConstants();
+      if (this.isOpen) return;
+      this.previousState = this.engine.state === STATES.OPTIONS
+        ? STATES.WELCOME
+        : this.engine.state;
+      this.selectedIndex = 0;
       this.isOpen = true;
+      this.engine.setState(STATES.OPTIONS);
     }
 
     close() {
-      const { STATES } = (typeof window !== 'undefined' && window.BG && window.BG.CONSTANTS)
-        ? window.BG.CONSTANTS
-        : require('./constants.js').CONSTANTS;
-
+      const { STATES } = this.getConstants();
+      if (!this.isOpen) return;
       this.isOpen = false;
-      this.engine.state = this.previousState || STATES.WELCOME;
+      const targetState = this.previousState || STATES.WELCOME;
+      this.previousState = null;
+      this.engine.setState(targetState);
     }
 
-    cycleSetting(key) {
+    moveUp() {
+      if (!this.isOpen) return;
+      this.selectedIndex = (this.selectedIndex - 1 + OPTION_KEYS.length) % OPTION_KEYS.length;
+    }
+
+    moveDown() {
+      if (!this.isOpen) return;
+      this.selectedIndex = (this.selectedIndex + 1) % OPTION_KEYS.length;
+    }
+
+    adjust(direction = 1) {
+      if (!this.isOpen) return null;
+      const key = OPTION_KEYS[this.selectedIndex];
+      return this.cycleSetting(key, direction);
+    }
+
+    activate() {
+      return this.adjust(1);
+    }
+
+    cycleSetting(key, direction = 1) {
+      if (key === 'resetScores') {
+        if (typeof this.storage.resetScores === 'function') {
+          this.storage.resetScores();
+        } else {
+          this.storage.resetAll();
+        }
+        this.callbacks.onToast('SCORES RESET!');
+        return 'resetScores';
+      }
+
       const current = this.storage.getSettings();
       if (key === 'ghostPiece') {
         current.ghostPiece = !current.ghostPiece;
@@ -50,18 +89,25 @@
       } else if (key === 'holdEnabled') {
         current.holdEnabled = !current.holdEnabled;
         this.engine.options.holdEnabled = current.holdEnabled;
+      } else if (key === 'soundMode') {
+        const step = direction < 0 ? 2 : 1;
+        current.soundMode = (current.soundMode + step) % 3;
+        if (this.audio) {
+          this.audio.setMode(current.soundMode);
+        }
       } else if (key === 'haptics') {
         current.haptics = !current.haptics;
       }
+
       this.storage.saveSettings(current);
+      return key;
     }
   }
 
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports.OptionsMenu = OptionsMenu;
+  if (typeof require === 'function' && (!global.BG || !global.BG.export)) {
+    require('./bg-namespace.js');
   }
-  if (typeof window !== 'undefined') {
-    window.BG = window.BG || {};
-    window.BG.OptionsMenu = OptionsMenu;
-  }
+  const mod = typeof module !== 'undefined' ? module : null;
+  global.BG.export('OptionsMenu', OptionsMenu, mod);
+  global.BG.export('OPTION_KEYS', OPTION_KEYS, mod);
 })(typeof globalThis !== 'undefined' ? globalThis : this);
