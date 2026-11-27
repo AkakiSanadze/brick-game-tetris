@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  const OPTION_KEYS = ['ghostPiece', 'holdEnabled', 'soundMode', 'haptics', 'resetScores'];
+  const OPTION_KEYS = ['ghostPiece', 'holdEnabled', 'soundMode', 'controlSpeed', 'haptics', 'resetScores'];
 
   class OptionsMenu {
     constructor(engine, storage, audio, callbacks = {}) {
@@ -46,7 +46,8 @@
       const { STATES } = this.getConstants();
       if (!this.isOpen) return;
       this.isOpen = false;
-      const targetState = this.previousState || STATES.WELCOME;
+      const rawPrev = this.previousState || STATES.WELCOME;
+      const targetState = rawPrev === STATES.PLAYING ? STATES.PAUSED : rawPrev;
       this.previousState = null;
       this.engine.setState(targetState);
     }
@@ -95,6 +96,9 @@
         if (this.audio) {
           this.audio.setMode(current.soundMode);
         }
+      } else if (key === 'controlSpeed') {
+        const step = direction < 0 ? 2 : 1;
+        current.controlSpeed = ((current.controlSpeed ?? 1) + step) % 3;
       } else if (key === 'haptics') {
         current.haptics = !current.haptics;
       }

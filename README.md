@@ -14,10 +14,10 @@ Authentic 1990s handheld LCD **Brick Game** Tetris replica built with zero depen
   - Progressive infinite rounds (1G at Round 100, 20G beyond, decreasing lock delay from Round 120).
   - Optional **Ghost Piece** and **Hold** piece toggles in Options.
 - **Mobile-First Native App Experience:**
-  - Responsive `100dvh` + `container-type: size` LCD scaling so controls never clip on any phone size.
-  - Multi-touch D-Pad with **Slide-to-Switch** and expanded touch slop, plus independent Rotate button.
+  - Responsive `100dvh` + `container-type: size` portrait layout and GBA-style horizontal landscape layout so controls never clip on any phone size.
+  - Multi-touch D-Pad with **Slide-to-Switch** and expanded touch slop, plus independent Rotate button and configurable `CONTROL SPEED` (`SLOW` / `NORMAL` / `FAST`).
   - **Auto-Save & Resume** (reopens paused right where you left off), **Screen Wake Lock**, **Haptics**, and **Accidental Reset Guard**.
-  - Full offline **PWA** (`manifest.webmanifest` + Service Worker).
+  - Full offline **PWA** (`manifest.webmanifest` + network-first Service Worker, versioned alongside `package.json` `1.2.0`).
 - **Pure WebAudio 8-Bit Sound Chip:**
   - Synthesized 8-bit sound effects + Korobeiniki melody (active during gameplay when set to `SFX+MUS`).
 

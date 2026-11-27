@@ -11,10 +11,6 @@
       this.onToast = hooks.onToast || (() => {});
       this.onInput = hooks.onInput || (() => {});
 
-      const settings = storage.getSettings();
-      this.das = settings.das || 170;
-      this.arr = settings.arr || 45;
-
       // Active input tracking
       this.activeKeys = new Set();
       this.dpadPointers = new Map(); // pointerId -> { action, btn }
@@ -34,6 +30,13 @@
       return (typeof window !== 'undefined' && window.BG && window.BG.CONSTANTS)
         ? window.BG.CONSTANTS
         : require('./constants.js').CONSTANTS;
+    }
+
+    getControlTiming() {
+      if (typeof this.storage.getControlPreset === 'function') {
+        return this.storage.getControlPreset();
+      }
+      return { das: 170, arr: 45 };
     }
 
     vibrate(ms) {
@@ -77,9 +80,8 @@
 
     handleActionDown(action) {
       this.audio.ensureContext();
-      const { STATES, HIDDEN_ROWS } = this.getConstants();
+      const { STATES, HIDDEN_ROWS, getGarbageLinesCount } = this.getConstants();
       const state = this.engine.state;
-      this.onInput();
 
       if (action !== 'RESET') {
         this.resetConfirmUntil = 0;
@@ -127,7 +129,9 @@
         case 'DOWN':
           if (state === STATES.WELCOME) {
             const stepDown = () => {
-              this.engine.selectedStartGarbage = Math.max(0, this.engine.selectedStartGarbage - 1);
+              const minGarbage = getGarbageLinesCount(this.engine.selectedStartRound);
+              const current = Math.max(minGarbage, this.engine.selectedStartGarbage);
+              this.engine.selectedStartGarbage = Math.max(minGarbage, current - 1);
               this.audio.play('move');
               this.vibrate(8);
               this.onInput();
@@ -152,7 +156,9 @@
         case 'UP':
           if (state === STATES.WELCOME) {
             const stepUp = () => {
-              this.engine.selectedStartGarbage = Math.min(10, this.engine.selectedStartGarbage + 1);
+              const minGarbage = getGarbageLinesCount(this.engine.selectedStartRound);
+              const base = Math.max(minGarbage, this.engine.selectedStartGarbage);
+              this.engine.selectedStartGarbage = Math.min(10, base + 1);
               this.audio.play('move');
               this.vibrate(8);
               this.onInput();
@@ -277,14 +283,17 @@
       }
     }
 
-    startDas(action, repeatFn, initialDelay = this.das, repeatRate = this.arr) {
+    startDas(action, repeatFn, initialDelay, repeatRate) {
       this.clearDas(action);
+      const timing = this.getControlTiming();
+      const delay = initialDelay !== undefined ? initialDelay : timing.das;
+      const rate = repeatRate !== undefined ? repeatRate : timing.arr;
       this.dasTimers[action] = setTimeout(() => {
         this.arrIntervals[action] = setInterval(() => {
           repeatFn();
           this.onInput();
-        }, repeatRate);
-      }, initialDelay);
+        }, rate);
+      }, delay);
     }
 
     clearDas(action) {

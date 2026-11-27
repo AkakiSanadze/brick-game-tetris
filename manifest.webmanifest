@@ -3,7 +3,7 @@
   "name": "Brick Game - Classic 9999 in 1",
   "short_name": "Brick Game",
   "description": "Authentic handheld LCD Brick Game Tetris with infinite rounds and progressive difficulty.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],

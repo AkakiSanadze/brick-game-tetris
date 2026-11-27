@@ -38,4 +38,12 @@ test('Storage handles hi-score and max-round correctly with memory fallback', ()
   assert.equal(Storage.getHiScore(), 0);
   assert.equal(Storage.getMaxRound(), 1);
   assert.equal(Storage.getSettings().ghostPiece, true);
+
+  // controlSpeed presets and sanitization of legacy das/arr keys
+  const saved = Storage.saveSettings({ controlSpeed: 2, das: 999, arr: 999 });
+  assert.equal(saved.controlSpeed, 2);
+  assert.equal(saved.das, undefined);
+  assert.equal(Storage.getControlPreset().label, 'FAST');
+  assert.equal(Storage.getControlPreset(0).label, 'SLOW');
+  assert.equal(Storage.getControlPreset(1).label, 'NORMAL');
 });

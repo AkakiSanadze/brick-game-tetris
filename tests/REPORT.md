@@ -1,6 +1,7 @@
 # Brick Game Test Verification Report
 
 **Date:** 2026-11-27  
+**Version:** 1.2.0  
 **Platform:** Linux  
 **Node.js:** v26.12.1  
 **Browser Engine:** Google Chrome (Headless)
@@ -9,7 +10,7 @@
 
 ## 1. Automated Unit & Logic Tests (`npm test` / `node --test tests/*.test.js`)
 
-All 23 test cases across 15 suites executed and **passed with 0 failures** (~570ms):
+All 23 test cases across 15 suites executed and **passed with 0 failures**:
 
 | Test Suite | Result | Details |
 |---|---|---|
@@ -21,13 +22,13 @@ All 23 test cases across 15 suites executed and **passed with 0 failures** (~570
 | `engine.lock.test.js` | **PASS** | 500ms lock delay on ground, max 15 lock resets prevention against stalling |
 | `rounds.test.js` | **PASS** | Round goals ($10 + \lfloor r/10 \rfloor \times 2$), garbage row injection ($min(\lfloor r/5 \rfloor, 10)$) |
 | `speed.test.js` | **PASS** | Monotonically decreasing speed curve: 800ms down to $\le 16.6$ms at Round 100 (1G) and 20G beyond |
-| `storage.test.js` | **PASS** | In-memory O(1) cache, localStorage fallback, defensive settings copies, `resetScores()` |
+| `storage.test.js` | **PASS** | In-memory O(1) cache, `controlSpeed` presets, legacy key sanitization, `resetScores()` |
 | `segments.test.js` | **PASS** | 7-segment bitmasks (0-9), background `8` rendering, overflow/negative clamping |
 | `audio.test.js` | **PASS** | Korobeiniki music plays strictly when `soundMode === 2` and game is `PLAYING` |
-| `input.test.js` | **PASS** | SOCD horizontal stack, Options menu navigation, Sound persistence, Reset Guard |
+| `input.test.js` | **PASS** | SOCD stack, Options navigation, `controlSpeed` live timing, effective `LINES`, Reset Guard |
 | `fuzz.test.js` | **PASS** | 100 randomized games & 10,000 actions: score monotonicity, grid binary invariants |
 | `bot.simulation.test.js` | **PASS** | AI bot simulation through high rounds (1, 10, 50, 100, 150) under 20G gravity |
-| `e2e.test.js` | **PASS** | Full lifecycle: Welcome -> Options -> Save/Restore -> Pause -> Reset -> Game Over banner |
+| `e2e.test.js` | **PASS** | Full lifecycle: Welcome -> Options->PAUSED -> Auto-Save survives Engine boot -> Game Over |
 
 ---
 
@@ -40,7 +41,7 @@ Executed inside Google Chrome engine over `file://`:
 
 ## 3. Visual & Responsive Layout Verification
 
-Verified in headless Google Chrome across 4 viewports:
-- `1280x900` (Desktop): [desktop-7seg.png](screenshots/desktop-7seg.png)
-- `390x844` (Mobile Standard): [mobile-fitted.png](screenshots/mobile-fitted.png)
-- `375x667` (Mobile Compact / iPhone SE) & `320x568` (Minimum Mobile Width): zero clipping of `DOWN / LINES-` or LCD bezel, full ergonomic thumb spacing.
+Verified in headless Google Chrome across Desktop, Portrait, and Landscape viewports:
+- `1280x800` (Desktop + Keyboard Shortcuts): [desktop-7seg.png](screenshots/desktop-7seg.png)
+- `390x844` (Mobile Portrait): [mobile-fitted.png](screenshots/mobile-fitted.png)
+- `844x390` (Mobile Landscape GBA Layout): [landscape-mobile.png](screenshots/landscape-mobile.png) (also verified at `667x375` and `568x320`)

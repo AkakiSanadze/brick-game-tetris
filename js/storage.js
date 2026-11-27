@@ -9,14 +9,37 @@
     SAVED_GAME: 'bg_tetris_savedgame',
   };
 
+  const CONTROL_SPEED_PRESETS = [
+    { key: 'SLOW', label: 'SLOW', das: 220, arr: 70 },
+    { key: 'NORMAL', label: 'NORMAL', das: 170, arr: 45 },
+    { key: 'FAST', label: 'FAST', das: 110, arr: 28 },
+  ];
+
   const DEFAULT_SETTINGS = {
     ghostPiece: false,     // Authentic Brick Game: false by default
     holdEnabled: false,    // Authentic Brick Game: false by default
     soundMode: 2,          // 0: mute, 1: sfx only, 2: sfx + melody
+    controlSpeed: 1,       // 0: SLOW, 1: NORMAL, 2: FAST
     haptics: true,
-    das: 170,              // Delayed Auto Shift ms
-    arr: 45,               // Auto Repeat Rate ms
   };
+
+  function sanitizeSettings(rawObj) {
+    const merged = { ...DEFAULT_SETTINGS };
+    if (rawObj && typeof rawObj === 'object') {
+      if (rawObj.ghostPiece !== undefined) merged.ghostPiece = Boolean(rawObj.ghostPiece);
+      if (rawObj.holdEnabled !== undefined) merged.holdEnabled = Boolean(rawObj.holdEnabled);
+      if (rawObj.soundMode !== undefined) {
+        const sm = Number(rawObj.soundMode);
+        merged.soundMode = Number.isInteger(sm) ? Math.max(0, Math.min(2, sm)) : DEFAULT_SETTINGS.soundMode;
+      }
+      if (rawObj.controlSpeed !== undefined) {
+        const cs = Number(rawObj.controlSpeed);
+        merged.controlSpeed = Number.isInteger(cs) ? Math.max(0, Math.min(2, cs)) : DEFAULT_SETTINGS.controlSpeed;
+      }
+      if (rawObj.haptics !== undefined) merged.haptics = Boolean(rawObj.haptics);
+    }
+    return merged;
+  }
 
   const memStore = {};
 
@@ -90,8 +113,7 @@
     const raw = getItem(STORAGE_KEYS.SETTINGS, null);
     if (!raw) return { ...DEFAULT_SETTINGS };
     try {
-      const parsed = JSON.parse(raw);
-      return { ...DEFAULT_SETTINGS, ...parsed };
+      return sanitizeSettings(JSON.parse(raw));
     } catch (e) {
       return { ...DEFAULT_SETTINGS };
     }
@@ -141,13 +163,18 @@
 
     saveSettings(settings) {
       try {
-        const merged = { ...Storage.getSettings(), ...settings };
+        const merged = sanitizeSettings({ ...Storage.getSettings(), ...settings });
         cachedSettings = merged;
         setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(merged));
         return { ...merged };
       } catch (e) {
         return { ...DEFAULT_SETTINGS };
       }
+    },
+
+    getControlPreset(speedIndex = Storage.getSettings().controlSpeed) {
+      const idx = Math.max(0, Math.min(CONTROL_SPEED_PRESETS.length - 1, Number(speedIndex) || 0));
+      return CONTROL_SPEED_PRESETS[idx];
     },
 
     saveGameState(state) {
@@ -196,5 +223,7 @@
   if (typeof require === 'function' && (!global.BG || !global.BG.export)) {
     require('./bg-namespace.js');
   }
-  global.BG.export('Storage', Storage, typeof module !== 'undefined' ? module : null);
+  const mod = typeof module !== 'undefined' ? module : null;
+  global.BG.export('Storage', Storage, mod);
+  global.BG.export('CONTROL_SPEED_PRESETS', CONTROL_SPEED_PRESETS, mod);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

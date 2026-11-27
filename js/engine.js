@@ -58,7 +58,7 @@
       this.selectedStartRound = 1;
       this.selectedStartGarbage = 0;
 
-      this.reset();
+      this.initState();
     }
 
     setSeed(seed) {
@@ -72,7 +72,7 @@
       }
     }
 
-    reset() {
+    initState() {
       this.grid = this.createEmptyGrid();
       this.score = 0;
       this.round = this.selectedStartRound;
@@ -106,7 +106,15 @@
 
       // Refill bag and preview
       this.nextPiece = this.drawFromBag();
-      this.setState(STATES.WELCOME);
+      this.state = STATES.WELCOME;
+    }
+
+    reset() {
+      const prevState = this.state;
+      this.initState();
+      if (prevState !== STATES.WELCOME) {
+        this.callbacks.onStateChange(STATES.WELCOME);
+      }
       this.callbacks.onClearSave();
     }
 

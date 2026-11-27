@@ -1,8 +1,7 @@
-// Brick Game PWA Service Worker
-const CACHE_NAME = 'brick-game-v1.1.1';
+// Brick Game PWA Service Worker (Network-First for fresh deploys, Cache fallback for offline)
+const CACHE_NAME = 'brick-game-v1.2.0';
 const ASSETS_TO_CACHE = [
   './',
-  './index.html',
   './manifest.webmanifest',
   './css/base.css',
   './css/device.css',
@@ -41,48 +40,29 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // Network-first for HTML navigations so fresh deploys appear on the first refresh
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
-        }
-        return networkResponse;
-      }).catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isNavigation = event.request.mode === 'navigate';
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Stale-while-revalidate in background
-        fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-        }).catch(() => {});
-        return cachedResponse;
+    fetch(event.request).then((networkResponse) => {
+      if (
+        networkResponse &&
+        networkResponse.status === 200 &&
+        networkResponse.type === 'basic' &&
+        !networkResponse.redirected
+      ) {
+        const clone = networkResponse.clone();
+        const cacheKey = isNavigation ? './' : event.request;
+        caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
       }
-
-      return fetch(event.request).then((networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-          return networkResponse;
-        }
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-        return networkResponse;
-      });
+      return networkResponse;
     }).catch(() => {
-      if (event.request.mode === 'navigate') {
-        return caches.match('./index.html');
+      if (isNavigation) {
+        return caches.match('./');
       }
-      return undefined;
+      return caches.match(event.request);
     })
   );
 });

@@ -77,13 +77,24 @@ test('End-to-End Game Flow and Controller Lifecycle', () => {
   options.moveUp();
   assert.equal(options.selectedIndex, 0);
   options.toggle();
+  assert.equal(engine.state, CONSTANTS.STATES.PAUSED);
+  engine.togglePause();
   assert.equal(engine.state, CONSTANTS.STATES.PLAYING);
 
-  // 9b. Auto-save serialization & restore into PAUSED
-  const saved = engine.serializeState();
-  assert.ok(saved && saved.grid.length === CONSTANTS.TOTAL_ROWS);
-  const restoredEngine = new Engine({ seed: 1 });
-  assert.equal(restoredEngine.restoreState(saved), true);
+  // 9b. Auto-save survives Engine constructor boot and restores into PAUSED
+  let clearCalls = 0;
+  Storage.saveGameState(engine.serializeState());
+  const restoredEngine = new Engine({
+    seed: 1,
+    onClearSave: () => {
+      clearCalls++;
+      Storage.clearSavedGame();
+    },
+  });
+  assert.equal(clearCalls, 0, 'Constructor must not wipe saved game');
+  const loadedAfterBoot = Storage.loadGameState();
+  assert.ok(loadedAfterBoot && loadedAfterBoot.grid.length === CONSTANTS.TOTAL_ROWS);
+  assert.equal(restoredEngine.restoreState(loadedAfterBoot), true);
   assert.equal(restoredEngine.state, CONSTANTS.STATES.PAUSED);
   assert.equal(restoredEngine.round, engine.round);
   assert.equal(restoredEngine.score, engine.score);

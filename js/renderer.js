@@ -17,6 +17,7 @@
     TOTAL_ROWS,
     PIECES,
     STATES,
+    getGarbageLinesCount,
   } = CONSTANTS;
 
   // Authentic 1990s LCD Colors
@@ -48,7 +49,6 @@
       this.gridOffsetX = 18;
       this.gridOffsetY = 24;
 
-      this.animTick = 0;
       this.dirty = true;
       this.toastText = null;
       this.toastUntil = 0;
@@ -154,7 +154,6 @@
     render(engine, storage, audio, optionsMenu = null) {
       const ctx = this.ctx;
       const state = engine.getState();
-      this.animTick++;
 
       if (this.bgCanvas) {
         ctx.drawImage(this.bgCanvas, 0, 0, this.baseWidth, this.baseHeight);
@@ -315,7 +314,8 @@
       ctx.fillText('[ SHARE ]', centerX, this.gridOffsetY + 158);
 
       const showcasePiece = 'T';
-      const rot = Math.floor(this.animTick / 45) % 4;
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const rot = Math.floor(now / 750) % 4;
       const mat = PIECES[showcasePiece][rot];
       const startX = centerX - (mat[0].length * this.cellWidth) / 2;
       const startY = this.gridOffsetY + 204;
@@ -381,10 +381,15 @@
           ? 'SFX'
           : 'MUTE';
 
+      const controlPreset = typeof storage.getControlPreset === 'function'
+        ? storage.getControlPreset(settings.controlSpeed)
+        : { label: 'NORMAL' };
+
       const items = [
         `GHOST: ${settings.ghostPiece ? 'ON' : 'OFF'}`,
         `HOLD: ${settings.holdEnabled ? 'ON' : 'OFF'}`,
         `SOUND: ${soundLabel}`,
+        `CONTROL: ${controlPreset.label}`,
         `HAPTICS: ${settings.haptics ? 'ON' : 'OFF'}`,
         'RESET SCORES',
       ];
@@ -392,12 +397,12 @@
       ctx.font = 'bold 13px "Courier New", monospace';
       ctx.textAlign = 'left';
       items.forEach((item, idx) => {
-        const y = this.gridOffsetY + 96 + idx * 42;
+        const y = this.gridOffsetY + 86 + idx * 38;
         const isSelected = idx === selectedIdx;
 
         if (isSelected) {
           ctx.fillStyle = PALETTE.PIXEL_LIT;
-          ctx.fillRect(this.gridOffsetX + 10, y - 19, gw - 20, 28);
+          ctx.fillRect(this.gridOffsetX + 10, y - 18, gw - 20, 26);
           ctx.fillStyle = PALETTE.LCD_BG;
           ctx.fillText(`> ${item}`, this.gridOffsetX + 16, y);
         } else {
@@ -475,7 +480,7 @@
 
       ctx.fillText('LINES', sbX + 94, this.gridOffsetY + 126);
       const linesDisplay = state.state === STATES.WELCOME
-        ? state.selectedStartGarbage
+        ? Math.max(state.selectedStartGarbage, getGarbageLinesCount(state.selectedStartRound))
         : state.linesRemaining;
       Segments.drawSegmentNumber(
         ctx,
