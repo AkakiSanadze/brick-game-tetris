@@ -1,5 +1,5 @@
 // Brick Game PWA Service Worker
-const CACHE_NAME = 'brick-game-v1.1.0';
+const CACHE_NAME = 'brick-game-v1.1.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -40,6 +40,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  // Network-first for HTML navigations so fresh deploys appear on the first refresh
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+        }
+        return networkResponse;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
